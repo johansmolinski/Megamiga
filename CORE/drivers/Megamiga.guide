@@ -1,0 +1,600 @@
+@database Megamiga.guide
+@$VER: Megamiga.guide 1.0 (26.11.2026)
+@author "Johan Smolinski"
+@(c) "Megamiga - GPL v3"
+@font topaz.font 8
+@node Main "Megamiga - the Amiga for the MEGA65"
+
+          @{b}M E G A M I G A@{ub}   -   the Amiga for the MEGA65
+
+   Welcome! You are reading this on an Amiga that lives inside the
+   FPGA of a MEGA65. This guide tells you what your Megamiga can do and
+   how to get the most out of it - from the first boot to graphics
+   cards, networking and hard disks on the SD card.
+
+   @{" What is Megamiga?        " link About}   the machine in one page
+   @{" Getting started          " link Start}   the SD card, the first boot
+   @{" The menu (Help key)      " link Menu}   everything you can switch
+   @{" Machine profiles         " link Profiles}   A500, A600, A1200, A4000
+   @{" Kickstart ROMs           " link Kickstart}   which ROM for what
+   @{" Memory                   " link Memory}   Chip, Slow, Fast, Zorro III
+   @{" Processors               " link CPU}   68000, 68020 and 68040
+   @{" Floppy disks             " link Floppy}   ADF images and real disks
+   @{" Hard disks               " link HardDisk}   HDF images, partitions
+   @{" Graphics card (RTG)      " link RTG}   Picasso96 on HDMI
+   @{" Network                  " link Network}   Ethernet, Roadshow
+   @{" SDCard: shared folder    " link Share}   files to and from your PC
+   @{" Keyboard and mouse       " link Keyboard}   keys, buttons, tricks
+   @{" Picture and sound        " link Video}   HDMI, VGA, PAL/NTSC, audio
+   @{" Freezer cartridges       " link Freezer}   HRTmon, Action Replay
+   @{" Serial port, clock       " link Serial}   PMOD serial, real-time clock
+   @{" Installing the drivers   " link Install}   what is on this disk
+   @{" Tips and troubleshooting " link Tips}   when something goes wrong
+   @{" Credits and licences     " link Credits}   who made all this
+
+   This guide describes Megamiga 0.7. The complete manual, with more
+   detail on every topic, is the README of the project:
+   https://github.com/johansmolinski/Megamiga
+@endnode
+
+@node About "What is Megamiga?"
+@{b}What is Megamiga?@{ub}
+
+Megamiga recreates the classic Amiga in the FPGA of the MEGA65 - not
+as an emulator running on a processor, but as hardware: the custom
+chips, the CPU and the expansion boards are logic circuits, just like
+on the real machine. It is a fork of AExp, sy2002's Amiga 500 core,
+which in turn is based on Minimig, the FPGA Amiga of the MiSTer
+project.
+
+What you get:
+
+  * Four ready machines - A500, A600, A1200 and A4000 - plus as many
+    of your own as you like (@{"profiles" link Profiles}).
+  * OCS, ECS or AGA chipset, PAL or NTSC.
+  * A cycle exact 68000, a 68020, or a 68040 with MMU, FPU and caches
+    at 42 MHz.
+  * Up to 2 MB Chip RAM, 512 KB Slow RAM, 8 MB Zorro II and up to
+    48 MB Zorro III Fast RAM.
+  * Three floppy drives with ADF images (read and write), and the
+    MEGA65's own drive for real Amiga disks - originals included.
+  * Two hard disks: HDF images or partitions of the SD card, at up to
+    14.8 MB/s.
+  * A Picasso96 graphics card with a blitter, up to 1920x1080.
+  * A 100 Mbit/s network card for Roadshow, AmiTCP or Miami.
+  * SDCard:, a volume that is the /amiga folder of the SD card.
+  * HDMI and analog video at the same time, a battery-backed clock,
+    a serial port and freezer cartridges.
+
+The MEGA65 R4, R5 and R6 boards run everything. The R3 and R3A run a
+version with fewer options (no 68040, no graphics card, 4 MB Fast
+RAM), because they have no SDRAM.
+@endnode
+
+@node Start "Getting started"
+@{b}Getting started@{ub}
+
+Everything the core needs lives in the folder @{b}/amiga@{ub} of an SD
+card. The MEGA65 has two slots: @{b}SD0@{ub} in the bottom tray (the
+internal card, fastest) and @{b}SD1@{ub} at the back (the external
+card). Megamiga uses both at the same time.
+
+  1. Copy your Kickstart ROMs into /amiga (see @{"Kickstart ROMs" link Kickstart}).
+     Kickstart is copyrighted, so it is not included; Cloanto's Amiga
+     Forever is a legal source.
+  2. Copy megamiga-<version>.cfg from the release into /amiga. Without it
+     the core creates one itself.
+  3. Copy lide.rom into /amiga if you want the Zorro II hard disk
+     board (the A500 and A4000 profiles use it).
+  4. Put your ADF disk images and HDF hard disk images on a card.
+  5. Start the core and press @{b}Help@{ub}: the menu opens. Pick a
+     profile, give it a Kickstart in Profile Settings, and the Amiga
+     starts.
+
+The menu settings are saved when you close the menu. A profile
+remembers its Kickstart and its hard disks itself.
+@endnode
+
+@node Menu "The menu"
+@{b}The menu@{ub}
+
+Press @{b}Help@{ub} at any time. The Amiga keeps running behind the
+menu. Move with the cursor keys, select with @{b}Return@{ub} or
+@{b}Space@{ub}, and close the menu with Help again.
+
+The main page:
+
+  @{b}Profile:@{ub}      the machine you run; select it to switch
+  @{b}df0: df1: df2:@{ub}   the floppy drives: Space mounts or ejects
+  @{b}hdf:@{ub}          a quick hard disk for one session (WHDLoad
+                games), see @{"Hard disks" link HardDisk}
+  @{b}Mount SDCard@{ub}  switches the SDCard: volume on (see @{"SDCard:" link Share})
+  @{b}Profile Settings@{ub}   CPU, chipset, memory, boards, Kickstart,
+                hard disks of the active profile
+  @{b}Drive Settings@{ub}     number of drives, Hardware Floppy, drive
+                sound, spin-up delay
+  @{b}Settings@{ub}      HDMI, VGA, audio, keyboard, NTSC, ports
+
+The last line shows the mode of both SD cards, for example
+"SD0:4-bit SD1:SPI 25".
+
+In the file browser, @{b}<..>@{ub} at the top of a card leads to the
+list of the cards and the Amiga partitions on them. Cursor keys
+repeat when held; at the end of a list a new key press wraps around.
+@endnode
+
+@node Profiles "Machine profiles"
+@{b}Machine profiles@{ub}
+
+A profile is a complete machine: CPU, chipset, memory, expansion
+boards, Kickstart and hard disks. The core starts with four:
+
+  Profile  CPU    Chipset  Chip RAM  Extra
+  -------  -----  -------  --------  ---------------------------
+  A500     68000  OCS      512 KB    512 KB Slow RAM
+  A600     68000  ECS      2 MB      Gayle IDE port
+  A1200    68020  AGA      2 MB      Gayle IDE port
+  A4000    68040  AGA      2 MB      16 MB Zorro III RAM
+
+@{b}Switching:@{ub} select "Profile:" on the main page. The Amiga
+restarts as the new machine (a cold boot) and the core starts with
+the last one at the next power-on.
+
+@{b}Changing one:@{ub} Profile Settings. Every change restarts the Amiga
+and is stored in that profile only, for example 8 MB Fast RAM for the
+A500 or a 68000 for an A1200 game that dislikes the 68020.
+
+@{b}Your own:@{ub} "Add New Profile" copies the active profile under a
+new name - "A1200 Games", "A4000 Work" - and "Rename Profile" renames
+it. Left and Right in the profile list change the order.
+
+Profiles are text files in /amiga/profiles on the SD card, one
+setting per line (cpu=68040, chipset=AGA, kick=SD1:/amiga/kick31.rom,
+hdf0=SD0:partition:2 and so on). You can copy, rename and delete them
+on a PC - or from the Amiga, through @{"SDCard:" link Share}.
+
+What a CPU cannot use is greyed out in the menu: the Zorro III boards
+and the graphics card need a 68020 or 68040.
+@endnode
+
+@node Kickstart "Kickstart ROMs"
+@{b}Kickstart ROMs@{ub}
+
+A Kickstart ROM is a raw dump of 256 KB (1.3) or 512 KB (2.04, 3.x),
+not byte swapped, not encrypted. Name the files as you like and pick
+one per profile in Profile Settings > Kickstart. Good choices:
+
+  A500    Kickstart 1.3 (34.5) - the classic games machine
+  A600    Kickstart 2.05 or 3.1 for the A600/A500
+  A1200   Kickstart 3.1 for the A1200 (40.68), or 3.2 (47.x)
+  A4000   the same A1200 ROM - an A500/A600 3.1 does not drive AGA
+
+/amiga/kick.rom is optional: it is used by every profile that has no
+Kickstart of its own. A profile without any Kickstart keeps the Amiga
+stopped (black screen) until you pick one.
+
+Kickstart 1.3 knows neither Zorro III RAM nor AGA, and has no driver
+for the Gayle IDE port: give such profiles the Zorro II board
+(RIPPLE) for hard disks.
+@endnode
+
+@node Memory "Memory"
+@{b}Memory@{ub}
+
+@{b}Chip RAM@{ub} (512 KB, 1 MB or 2 MB) is the memory the custom chips
+see: graphics, sound and floppy data live there.
+
+@{b}Slow RAM@{ub} (512 KB) is the A501 trapdoor expansion of the A500.
+A few early games (Rogue, for example) break with it: set Slow RAM to
+None for them.
+
+@{b}Zorro II RAM, 8 MB@{ub} is a Fast RAM board like the side-car
+expansions of the A500. The CPU runs from it without waiting for the
+chips - Workbench and programs get much faster. Off by default,
+because a stock A500 had none.
+
+@{b}Zorro III RAM@{ub}, a 16 MB and a 32 MB board (48 MB with both), for
+the 68020 and 68040 with Kickstart 2.0 or newer.
+
+If an old game or demo crashes, try it without Fast RAM first: many
+were written for a bare 512 KB machine.
+@endnode
+
+@node CPU "Processors"
+@{b}Processors@{ub}
+
+@{b}68000@{ub} - cycle exact (fx68k). Every game and demo behaves as on
+a real A500.
+
+@{b}68020@{ub} - the TG68K core, as in the A1200 (no FPU, no MMU). Needed
+for AGA software and the graphics card.
+
+@{b}68040@{ub} - the AP68040 core with MMU, FPU and 4 KB caches, at
+42 MHz: about 25,800 Dhrystones in SysInfo, 1.4 times an A4000/040.
+Like a real A4000/040 it needs @{b}LIBS:68040.library@{ub} (the one from
+the Workbench 3.1 Install disk, 37.30, is tested); SetPatch loads it
+and switches on the MMU and the caches.
+
+With the MMU on, only the Megamiga.card driver of this disk finds the
+graphics card. Some old games and demos do not run on any 68040 -
+switch the profile to the 68000 for them, or keep an extra profile.
+
+Ctrl-Amiga-Amiga resets at once, so data the 68040's cache has not
+written back yet is lost; the OS flushes before its own reboots.
+@endnode
+
+@node Floppy "Floppy disks"
+@{b}Floppy disks@{ub}
+
+Up to three drives, df0: to df2:. Out of the box there is one, df0:,
+because some games misbehave with more. Drive Settings sets the
+number of drives.
+
+@{b}Disk images:@{ub} highlight a drive in the menu and press Space to
+pick an ADF file; Space again ejects it. A disk in df0: boots.
+
+Disks are @{b}read and write@{ub}: what the Amiga saves goes back into the
+ADF file on the SD card, in the background. The MEGA65's drive light
+tells you what happens:
+
+  yellow   the Amiga reads or writes a floppy
+  red      the hard disk is busy (orange: both)
+  green    changes are being written to the SD card
+  off      everything is saved
+
+@{b}Wait until the light has stayed off for a few seconds@{ub} before
+you eject, swap disks, reset or switch off - like a real floppy whose
+light is still on.
+
+One ADF file can only be in one drive at a time: if a program wants
+two disks, give it two files.
+
+@{b}Hardware Floppy:@{ub} in Drive Settings, one drive can be the
+MEGA65's own 3.5" drive. It reads and writes genuine Amiga DD disks,
+copy-protected originals (Copylock, custom trackloaders) included.
+Writing is real: the write-protect tab is the only thing protecting a
+disk.
+
+@{b}Virtual Drive Sound@{ub} lets the MEGA65's drive play the motor and
+head sounds of the disk image drives. "Noclick" leaves out the click
+of an empty drive.
+@endnode
+
+@node HardDisk "Hard disks"
+@{b}Hard disks@{ub}
+
+Two hard disks, master (HDF 0) and slave (HDF 1), on one of two
+controllers (Profile Settings > Hard Disk Controller):
+
+  @{b}Gayle@{ub}    the IDE port of the A600 and A1200. Their Kickstart
+           brings the driver (scsi.device) - no extra files.
+  @{b}RIPPLE@{ub}   a Zorro II IDE board with lide.device as boot ROM
+           (/amiga/lide.rom). Works with every Kickstart, 1.3 too.
+
+A disk is an @{b}.hdf image@{ub} on the SD card, or a whole SD card
+@{b}partition@{ub} of type 7F (up to 128 GB, beyond FAT32's 4 GB limit).
+Pick it at HDF 0 or HDF 1 in Profile Settings; the Amiga restarts and
+boots from it. Space on the line ejects it.
+
+The FPGA itself moves the sectors between the SD card and the Amiga:
+up to 14.8 MB/s on the internal card. Put your system disk there.
+
+@{b}Quick hard disk:@{ub} the "hdf:" line on the main page takes one
+image for this session only - ideal for WHDLoad game images. Space
+ejects it and brings back the profile's disks.
+
+Hints:
+
+  * HDToolBox looks at scsi.device. For the RIPPLE board, give its
+    icon the tool type SCSI_DEVICE_NAME=lide.device.
+  * Images without a partition table (UAE "hardfiles") work too; the
+    core shows them with a made-up RDB. Do not repartition those.
+  * Format with QUICK: a full format checks every block and only
+    takes a long time.
+  * Never use the same image as master and slave at once.
+  * AmigaOS 3.2 without a CD drive: copy the CD into an FFS volume
+    named AmigaOS3.2CD, mount it as HDF 1 and run Install/StartHere.
+    If the installer must write to its disk images, use
+    "DAControl DEVICE=DA0: CHANGE WRITEPROTECTED=NO".
+@endnode
+
+@node RTG "Graphics card (RTG)"
+@{b}Graphics card (RTG, Picasso96)@{ub}
+
+Profiles with a 68020 or 68040 have a graphics card: Workbench and
+RTG programs open screens with 256, 65536 or 16.7 million colours,
+up to 1920x1080, shown on the @{b}HDMI@{ub} output. It has 4 MB of
+board memory and a blitter that fills, copies and draws text for
+Picasso96, so windows move and Shells scroll quickly.
+
+You need Kickstart 3.x, Workbench 3.x and Picasso96 2.0 (Aminet:
+driver/video/Picasso96.lha). Install Picasso96 first, then this
+disk's driver (@{"Installing the drivers" link Install}), reboot, and
+pick a "Megamiga:" mode in Prefs/ScreenMode.
+
+@{b}Which modes?@{ub} The graphics memory delivers about 160 MB/s to
+the picture, which limits large modes:
+
+  8 and 16 bit   up to 1920x1080 (at 30 Hz)
+  24 bit         up to 1024x768
+  32 bit         up to 800x600
+
+16 bit is the best all-round choice: fast, and 65536 colours.
+
+@{b}RTG native resolution@{ub} (Settings > HDMI, on by default): for
+640x480, 800x600, 1024x768, 1280x720 and 1920x1080 - and their exact
+halves - HDMI switches to the screen's own resolution, pixel for pixel.
+The display needs a moment to resync at every switch.
+
+While an RTG screen is shown, HDMI shows the graphics card and the
+analog VGA output keeps showing the normal Amiga picture. A reset
+brings the Amiga picture back on HDMI.
+
+Coming from Megamiga 0.5.2 or older: the board was called MiSTer
+there. The installer removes the old MiSTer driver files.
+@endnode
+
+@node Network "Network"
+@{b}Network@{ub}
+
+On R4, R5 and R6 boards, the MEGA65's Ethernet port is a network
+card in every profile: 100 Mbit/s, with the SANA-II driver
+@{b}megamiga-eth.device@{ub}, unit 0. Every MEGA65 has its own station
+address, made from the FPGA's unique ID.
+
+@{b}First test:@{ub} in a Shell (Kickstart 2.04 or newer) type
+
+  ethtest              the card's address, link and counters
+  ethtest 192.168.1.1  sends an ARP probe to your router (use its
+                       address) and shows the reply
+
+If the reply comes, the card sends and receives.
+
+@{b}Roadshow:@{ub} the installer copies the driver to DEVS:Networks and
+the interface file MegamigaEth to DEVS:NetInterfaces. It gets its
+address by DHCP. For a fixed address, edit DEVS:NetInterfaces/
+MegamigaEth and add DEVS:Internet/routes and name_resolution
+(examples in the Roadshow drawer of this disk).
+
+@{b}Other stacks@{ub} (AmiTCP, Miami, Genesis): use DEVS:Networks/
+megamiga-eth.device, unit 0.
+
+The card needs a 100 Mbit/s port on your switch or router; it does
+not speak 10 Mbit/s.
+@endnode
+
+@node Share "SDCard: - the shared folder"
+@{b}SDCard: - the shared folder@{ub}
+
+The folder /amiga of the external SD card (the one in the back slot)
+appears on the Amiga as the volume @{b}SDCard:@{ub}. Copy a file onto
+the card on your PC, and the Amiga sees it - no disk images needed.
+It works both ways: create, copy, rename and delete files and drawers
+from the Amiga too. It works in every profile, with every CPU.
+
+  1. Install the handler (@{"Installing the drivers" link Install}).
+  2. Switch on @{b}Mount SDCard@{ub} on the main page of the menu (below
+     the floppy drives). It is off at every start of the core.
+  3. The SDCard icon appears on Workbench.
+
+It behaves like a disk in a drive: pull the card and the volume goes
+away; put it back and it returns a second later. Switch Mount SDCard
+off to eject it without touching the card.
+
+FAT is not an Amiga file system: only the "read-only" protection bit
+is kept, no comments, dates to two seconds, and names cannot contain
+" * / : < > ? \\ |. Files the core itself uses (a mounted ADF or HDF,
+the settings file) cannot be changed through SDCard:.
+
+@{b}C:ShareInfo@{ub} shows the state of the volume and how often the card
+was changed since the core started.
+
+Tip: install AmigaOS, WHDLoad games or LHA archives straight from
+SDCard: - no ADF juggling.
+@endnode
+
+@node Keyboard "Keyboard and mouse"
+@{b}Keyboard and mouse@{ub}
+
+The MEGA65 keyboard has two modes (Settings > Keyboard):
+@{b}MEGA65 mode@{ub} (default) types what the key cap shows;
+@{b}Amiga mode@{ub} puts every key where it is on an Amiga keyboard -
+for Amiga muscle memory and games such as Pinball Dreams.
+
+Important keys in MEGA65 mode:
+
+  MEGA                    Left Amiga
+  RESTORE                 Right Amiga
+  CTRL + MEGA + RESTORE   reset (Ctrl-Amiga-Amiga)
+  F1 F3 F5 F7 F9          F1 F3 F5 F7 F9
+  Shift + F1 ... F9       F2 F4 F6 F8 F10
+  Run/Stop (hold)         right mouse button
+  Help                    the menu (can be moved to F11, F13 or
+                          MEGA + Run/Stop, then Help is the Amiga's)
+  CTRL + MEGA + Help      freeze (cartridge)
+
+@{b}Mouse@{ub} in port 1, joystick in port 2 - or a mouse or a joystick
+in each. An original Amiga tank mouse moves and clicks left; for the
+right button hold @{b}Run/Stop@{ub} (in Amiga mode the key left of
+RESTORE), because the MEGA65 cannot sense that line on a passive
+mouse. Adapters that drive the line themselves (Micro Tom, USBAMI,
+mouSTer with activepotlines=true) give you all buttons.
+
+@{b}No mouse?@{ub} Intuition moves the pointer from the keyboard:
+
+  MEGA + cursor keys          move the pointer
+  MEGA + Shift + cursor keys  move it faster
+  MEGA + Alt                  left button
+  Run/Stop                    right button
+@endnode
+
+@node Video "Picture and sound"
+@{b}Picture and sound@{ub}
+
+@{b}HDMI@{ub} shows 720p (16:9) or 576p (4:3 or 5:4) and follows the
+Amiga: 50 Hz for PAL screens, 60 Hz for NTSC. Interlaced screens are
+woven into a steady picture automatically (a built-in flicker fixer).
+The scaling filter is yours to choose: from razor-sharp "No Filter"
+to scanlines and CRT looks; Lanczos is the default.
+
+If a display stays black on HDMI, switch on @{b}DVI (no sound)@{ub}.
+
+@{b}VGA port:@{ub} always on, next to HDMI. Standard is 31 kHz for VGA
+monitors; the two 15 kHz modes (HS/VS or CSYNC) feed a real Amiga
+monitor or a TV via RGB SCART - the most authentic picture there is.
+A VGA monitor shows nothing in the 15 kHz modes, the menu included:
+use HDMI to switch back. Shrink the menu with "OSM:" if it is too big
+on a 15 kHz screen.
+
+@{b}PAL or NTSC:@{ub} Settings > NTSC (60 Hz) turns the machine into an
+American Amiga, for NTSC games and demos at their intended speed.
+
+@{b}Screen position:@{ub} the file /amiga/aexp_screen.cfg crops and moves
+the picture per screen mode (two presets come with the core).
+
+@{b}Sound@{ub} plays on HDMI and on the 3.5 mm jack. The A500's output
+filter and its "LED filter" are emulated; the menu adds a master
+volume and a stereo mix that makes hard-panned Amiga music pleasant
+on headphones.
+@endnode
+
+@node Freezer "Freezer cartridges"
+@{b}Freezer cartridges@{ub}
+
+A freezer stops any program at the touch of a key and opens a
+monitor: look at memory, disassemble, rip graphics and music, set
+breakpoints, then continue where the program stopped. Choose one per
+profile in Profile Settings > Cart:
+
+  @{b}HRTmon@{ub}           built in, for the 68000 and 68020, Kickstart
+                   1.3 to 3.x
+  @{b}Action Replay 3@{ub}  bring your own ROM (/amiga/ar3.rom, 256 KB);
+                   68000 with Kickstart 1.3 or 2.04
+
+Freeze with @{b}CTRL + MEGA + Help@{ub}. In HRTmon, "x" and Return
+continue the frozen program. While an RTG screen is shown, the
+cartridge's screen is on the VGA output.
+@endnode
+
+@node Serial "Serial port and clock"
+@{b}Serial port@{ub}
+
+On R4, R5 and R6 boards the Amiga's serial port can be on the PMOD1
+header (Settings > Ports > Serial port on PMOD; off by default). It
+is 3.3 V: use a 3.3 V USB serial adapter or a MAX3232 module, never
+real RS-232 levels. Terminal programs, null-modem games and MIDI
+software use it like a real serial port. The pins match the MegaST
+core, so one adapter serves both.
+
+@{b}Real-time clock@{ub}
+
+The MEGA65's battery-backed clock is the Amiga's clock. Set the
+MEGA65's clock, and make sure your startup-sequence runs
+"SetClock LOAD" (Workbench does that already). Then "Date" in a
+Shell shows the real time.
+
+On Kickstart/Workbench 1.3, the year may show 1978: the old SetClock
+predates the year 2000. SetClock 34.3 by Olaf Barthel fixes that.
+@endnode
+
+@node Install "Installing the drivers"
+@{b}Installing the drivers@{ub}
+
+Double-click @{b}Install-Megamiga@{ub} on this disk. The Installer lets
+you choose what to install, checks your system first and asks before
+it replaces anything:
+
+  @{b}Graphics card@{ub}  LIBS:Picasso96/Megamiga.card,
+                 DEVS:Monitors/Megamiga and the screen modes in
+                 DEVS:Picasso96Settings (the old file is kept as
+                 Picasso96Settings.old). Picasso96 must be installed.
+  @{b}Network@{ub}        DEVS:Networks/megamiga-eth.device, C:ethtest
+                 and, with Roadshow, DEVS:NetInterfaces/MegamigaEth
+  @{b}SDCard:@{ub}        L:MegamigaFS, DEVS:dummy.device,
+                 DEVS:DOSDrivers/SD and C:ShareInfo
+  @{b}This guide@{ub}     Megamiga.guide to a drawer of your choice
+
+The Installer is the one of your Workbench: newer Workbenches (3.1.4,
+3.2, 3.9) install it with the system - 3.2 in SYS:System. Workbench
+3.1 has it only on its Install3.1 disk: copy the Installer from there
+to your C: drawer first, or install by hand.
+
+@{b}By hand@{ub} (and on Kickstart 1.3), copy the files listed above
+from the drawers of this disk. On Kickstart 1.3 the SDCard: handler
+needs the entry from Devs/MountList in DEVS:MountList and
+"Mount SD:" in S:Startup-Sequence. The ReadMe on this disk has the
+details.
+
+Reboot after the installation - or type "Mount SD:" to get SDCard:
+right away.
+@endnode
+
+@node Tips "Tips and troubleshooting"
+@{b}Tips and troubleshooting@{ub}
+
+@{b}Black screen after picking a profile.@{ub} The profile has no
+Kickstart, or its file moved: pick the ROM again in Profile Settings.
+
+@{b}A game crashes or shows garbage.@{ub} Try the A500 profile, switch
+off the Fast RAM, or Slow RAM for the oldest titles. Some games want
+exactly one floppy drive and a 68000.
+
+@{b}The settings were reset at the start.@{ub} The settings file came
+from another version of the core. Your profiles in /amiga/profiles
+are kept.
+
+@{b}No hard disk.@{ub} Gayle needs an A600/A1200 Kickstart (2.05 or
+newer); with Kickstart 1.3 or 2.04 choose RIPPLE and copy lide.rom
+to /amiga.
+
+@{b}HDToolBox shows no drives.@{ub} On the RIPPLE board it needs the
+tool type SCSI_DEVICE_NAME=lide.device.
+
+@{b}No RTG screen modes.@{ub} The profile needs a 68020 or 68040 and the
+Graphics Card switched on (Profile Settings > Zorro Boards). Is
+Picasso96 installed, and Megamiga.card in LIBS:Picasso96?
+
+@{b}A 24 or 32 bit screen is broken.@{ub} Too large for the graphics
+memory: use 16 bit for large modes (@{"Graphics card" link RTG}).
+
+@{b}SDCard: does not appear.@{ub} Switch on Mount SDCard in the menu; it
+is the card in the back slot.
+
+@{b}The pointer twitches by a few pixels.@{ub} Some USB adapters with a
+wheel react to the MEGA65 sampling pin 5. A DB9 extension with wire 5
+cut cures it (you lose the middle button).
+
+@{b}No right mouse button.@{ub} Hold Run/Stop, see @{"Keyboard and mouse" link Keyboard}.
+
+@{b}Before switching off@{ub} wait until the drive light has been off
+for a few seconds - the last floppy changes may still be on their way
+to the SD card.
+
+Found a bug? Report it at
+https://github.com/johansmolinski/Megamiga/issues
+@endnode
+
+@node Credits "Credits and licences"
+@{b}Credits and licences@{ub}
+
+Megamiga by Johan Smolinski, a fork of AExp by sy2002, built on the
+MiSTer2MEGA65 framework and QNICE-FPGA.
+
+  * Minimig: Dennis van Weeren and many others, and the MiSTer
+    project's Minimig-AGA core
+  * fx68k (68000): Jorge Cwik
+  * TG68K (68020): Tobias Gubener
+  * AP68040: Adam Polkosnik; pipelined by Renee Cousins
+    (nonarkitten) and completed by Paul Honig (ranzbak)
+  * HRTmon: Alain Malek, maintained by Bert Jahn and others
+  * lide.device and the RIPPLE board: LIV2 (Matt Harlum)
+  * Megamiga.card: MiSTer's Picasso96 driver, by Jakub Bednarski,
+    Mike Johnson, Jim Drew, Erik Hemming and Nicolas Hamel (LGPL)
+  * megamiga-eth.device: based on a314eth.device by Niklas Ekstrom
+  * MegamigaFS: based on MiSTerFileSystem by Alexey Melnikov and
+    a314fs by Niklas Ekstrom
+
+The core and the Megamiga parts of these drivers are licensed under
+the GNU GPL v3; the parts they are based on keep their own licences.
+Sources: https://github.com/johansmolinski/Megamiga
+@endnode

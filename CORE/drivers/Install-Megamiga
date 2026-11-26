@@ -1,0 +1,240 @@
+; $VER: Install-Megamiga 1.0 (26.11.2026)
+;
+; Megamiga (Amiga for MEGA65): installs the Amiga side of the core from the
+; "Megamiga Drivers" disk - the graphics card driver (Picasso96), the network
+; card driver (SANA-II, Roadshow interface), the SDCard: shared folder and
+; Megamiga.guide. For the Installer of the user's Workbench (3.2 installs it in
+; SYS:System; on 3.1 it is only on the Install3.1 disk). Source paths are relative
+; to this disk's root, which is the Installer's current directory when it is
+; started from the icon.
+;
+; Done in 2026 (Megamiga) and licensed under GPL v3.
+
+(set #cpu (database "cpu"))
+(set #old (patmatch "68000|68010" #cpu))
+(set #def (if #old 14 15))          ; no graphics card on a 68000
+
+(welcome
+  "This installs the Amiga side of Megamiga: the drivers for its graphics "
+  "card, its network card and the SDCard: shared folder, and the Megamiga "
+  "guide. Nothing is replaced without asking.")
+
+(set #what
+  (askoptions
+    (prompt "Which parts of Megamiga do you want to install?")
+    (help
+      "Graphics card: Megamiga.card for Picasso96 (needs Picasso96 2.0, "
+      "Workbench 3.x and a profile with a 68020 or 68040).\n\n"
+      "Network card: megamiga-eth.device (SANA-II, unit 0), the test tool "
+      "ethtest, and for Roadshow the interface file MegamigaEth.\n\n"
+      "SDCard: the file system that shows the /amiga folder of the back SD "
+      "card as the volume SDCard:, and the tool ShareInfo.\n\n"
+      "Megamiga.guide: the user guide, readable with MultiView.")
+    (choices
+      "Graphics card driver (Picasso96)"
+      "Network card driver (Roadshow, SANA-II)"
+      "SDCard: shared folder"
+      "Megamiga.guide")
+    (default #def)))
+
+(if (= #what 0)
+  (exit "Nothing was selected, nothing was installed." (quiet)))
+
+;------------------------------------------------------------------------------
+; Graphics card
+;------------------------------------------------------------------------------
+
+(if (IN #what 0)
+  (if (<> (exists "LIBS:Picasso96" (noreq)) 2)
+    (message
+      "Picasso96 is not installed (there is no LIBS:Picasso96 drawer).\n\n"
+      "Install Picasso96 2.0 first (Aminet: driver/video/Picasso96.lha), "
+      "then run this installer again. The graphics card driver is skipped "
+      "now." (all))
+    (
+      (working "Installing the graphics card driver")
+
+      ; Megamiga 0.5.2 and older called the board MiSTer
+      (if (exists "LIBS:Picasso96/MiSTer.card" (noreq))
+        (delete "LIBS:Picasso96/MiSTer.card" (optional "force")))
+      (if (exists "DEVS:Monitors/MiSTer" (noreq))
+        (delete "DEVS:Monitors/MiSTer" (optional "force")))
+      (if (exists "DEVS:Monitors/MiSTer.info" (noreq))
+        (delete "DEVS:Monitors/MiSTer.info" (optional "force")))
+
+      (copyfiles
+        (prompt "Copying the driver to LIBS:Picasso96")
+        (help @copyfiles-help)
+        (source "Libs/Picasso96/Megamiga.card")
+        (dest "LIBS:Picasso96")
+        (optional "force"))
+      (copyfiles
+        (prompt "Copying the monitor file to DEVS:Monitors")
+        (help @copyfiles-help)
+        (source "Devs/Monitors/Megamiga")
+        (dest "DEVS:Monitors")
+        (infos)
+        (optional "force"))
+
+      ; the screen modes: Picasso96 keeps them in one file for all boards
+      (set #modes 1)
+      (if (exists "DEVS:Picasso96Settings" (noreq))
+        (set #modes
+          (askbool
+            (prompt
+              "Install the Megamiga screen modes?\n\n"
+              "Your DEVS:Picasso96Settings will be kept as "
+              "DEVS:Picasso96Settings.old.")
+            (help
+              "Picasso96 keeps the screen modes of all graphics boards in "
+              "DEVS:Picasso96Settings. The Megamiga modes (640x480 up to "
+              "1920x1080, named \"Megamiga:\") come in such a file.\n\n"
+              "Choose \"Keep mine\" only if your file already has Megamiga "
+              "modes, or if you made your own with Picasso96Mode.")
+            (choices "Install" "Keep mine")
+            (default 1))))
+      (if #modes
+        (
+          (if (exists "DEVS:Picasso96Settings" (noreq))
+            (
+              (if (exists "DEVS:Picasso96Settings.old" (noreq))
+                (delete "DEVS:Picasso96Settings.old" (optional "force")))
+              (rename "DEVS:Picasso96Settings" "DEVS:Picasso96Settings.old")))
+          (copyfiles
+            (prompt "Copying the screen modes to DEVS:")
+            (help @copyfiles-help)
+            (source "Devs/Picasso96Settings")
+            (dest "DEVS:")
+            (optional "force"))))
+
+      (if #old
+        (message
+          "The graphics card driver is installed. Note: this Amiga runs a "
+          #cpu ". The graphics card needs a profile with a 68020 or 68040 "
+          "and the Graphics Card switched on (menu: Profile Settings > Zorro "
+          "Boards).")))))
+
+;------------------------------------------------------------------------------
+; Network card
+;------------------------------------------------------------------------------
+
+(if (IN #what 1)
+  (
+    (working "Installing the network card driver")
+    (copyfiles
+      (prompt "Copying the SANA-II driver to DEVS:Networks")
+      (help @copyfiles-help)
+      (source "Devs/Networks/megamiga-eth.device")
+      (dest "DEVS:Networks")
+      (optional "force"))
+    (copyfiles
+      (prompt "Copying the test tool ethtest to C:")
+      (help @copyfiles-help)
+      (source "C/ethtest")
+      (dest "C:")
+      (optional "force"))
+
+    (if (= (exists "DEVS:NetInterfaces" (noreq)) 2)
+      (
+        (set #iface 1)
+        (if (exists "DEVS:NetInterfaces/MegamigaEth" (noreq))
+          (set #iface
+            (askbool
+              (prompt
+                "DEVS:NetInterfaces/MegamigaEth already exists. Replace it "
+                "with the standard one (address by DHCP)?")
+              (help
+                "Keep yours if you set a fixed address or other options "
+                "in it.")
+              (choices "Replace" "Keep mine")
+              (default 0))))
+        (if #iface
+          (copyfiles
+            (prompt "Copying the Roadshow interface to DEVS:NetInterfaces")
+            (help @copyfiles-help)
+            (source "Roadshow/MegamigaEth")
+            (dest "DEVS:NetInterfaces")
+            (optional "force"))))
+      (message
+        "Roadshow was not found (there is no DEVS:NetInterfaces drawer).\n\n"
+        "The driver is installed: set up your TCP/IP stack with the device "
+        "DEVS:Networks/megamiga-eth.device, unit 0. Example files for "
+        "Roadshow are in the Roadshow drawer of this disk."))))
+
+;------------------------------------------------------------------------------
+; SDCard: shared folder
+;------------------------------------------------------------------------------
+
+(if (IN #what 2)
+  (
+    (working "Installing the SDCard: shared folder")
+    (copyfiles
+      (prompt "Copying the file system MegamigaFS to L:")
+      (help @copyfiles-help)
+      (source "L/MegamigaFS")
+      (dest "L:")
+      (optional "force"))
+    (copyfiles
+      (prompt "Copying dummy.device to DEVS:")
+      (help @copyfiles-help)
+      (source "Devs/dummy.device")
+      (dest "DEVS:")
+      (optional "force"))
+    (copyfiles
+      (prompt "Copying the mount entry SD to DEVS:DOSDrivers")
+      (help @copyfiles-help)
+      (source "Devs/DOSDrivers/SD")
+      (dest "DEVS:DOSDrivers")
+      (optional "force"))
+    (copyfiles
+      (prompt "Copying the tool ShareInfo to C:")
+      (help @copyfiles-help)
+      (source "C/ShareInfo")
+      (dest "C:")
+      (optional "force"))
+    (if (= (getassign "SD" "d") "")    ; not mounted yet
+      (if (askbool
+            (prompt "Mount SD: now, without a reboot?")
+            (help
+              "SD: is mounted at every start from now on. Mounting it now "
+              "lets you use SDCard: at once. Switch on \"Mount SDCard\" in "
+              "the core's menu (Help key) to see the volume.")
+            (default 1))
+        (run "C:Mount SD:")))))
+
+;------------------------------------------------------------------------------
+; Megamiga.guide
+;------------------------------------------------------------------------------
+
+(set #guidedir "")
+(if (IN #what 3)
+  (
+    (set #guidedir
+      (askdir
+        (prompt "Where should Megamiga.guide go?")
+        (help
+          "Choose a drawer, for example SYS: or the HELP: drawer of your "
+          "Workbench. The guide gets an icon that opens it with MultiView.")
+        (default "SYS:")))
+    (copyfiles
+      (prompt "Copying Megamiga.guide")
+      (help @copyfiles-help)
+      (source "Megamiga.guide")
+      (dest #guidedir)
+      (infos)
+      (optional "force"))))
+
+(if #guidedir
+  (set @default-dest #guidedir)
+  (set @default-dest "SYS:"))
+
+(set #done "The Megamiga drivers are installed. Reboot your Amiga to start them.\n")
+(if (IN #what 0)
+  (set #done (cat #done "\nGraphics card: pick a \"Megamiga:\" mode in Prefs/ScreenMode.")))
+(if (IN #what 1)
+  (set #done (cat #done "\nNetwork: type ethtest in a Shell to check the card.")))
+(if (IN #what 2)
+  (set #done (cat #done "\nSDCard: switch on \"Mount SDCard\" in the core's menu.")))
+(if (IN #what 3)
+  (set #done (cat #done "\nThe guide: " (tackon #guidedir "Megamiga.guide"))))
+(exit #done)

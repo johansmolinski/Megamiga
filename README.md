@@ -348,7 +348,7 @@ and whole cache lines at a time.
   1.4x an A4000/040 at 25 MHz. Chip and Slow RAM
   stay as slow as on a real Amiga, and code in Chip RAM is never cached
   (chipset DMA can change it).
-* **RTG** needs the `Megamiga.card` from `Megamiga_RTG.adf`: with the MMU on,
+* **RTG** needs the `Megamiga.card` from `Megamiga_Drivers.adf`: with the MMU on,
   only that driver finds the graphics card (see the RTG section).
 * **Known limits.** Ctrl-Amiga-Amiga resets at once, so data the data cache
   has not written back yet is lost (the OS flushes before its own reboots);
@@ -663,20 +663,22 @@ Picasso96 driver, rebuilt for the 4 MB of board memory the MEGA65 has for it
 (`$B8010E` reads `$4D01`, not MiSTer's `$5001`): software that looks for a
 MiSTer there, such as AmigaVision, would otherwise wait for MiSTer-only
 hardware such as the shared folder and hang. Its driver is `Megamiga.card`
-from `Megamiga_RTG.adf` (it was called `MiSTer.card` until 0.5.2); MiSTer's
+from `Megamiga_Drivers.adf` (it was called `MiSTer.card` until 0.5.2); MiSTer's
 own `MiSTer.card` is not made for this card.
 
 The card is also an autoconfig Zorro III board (8 MB, manufacturer 2011,
 product 102): its board memory at the board's address and its registers
 $400000 above it. A system that switches the MMU on - the 68040's
 `68040.library`, MMULib, Linux - only maps memory and configured boards,
-so the driver from `Megamiga_RTG.adf` uses the board's addresses when it
+so the driver from `Megamiga_Drivers.adf` uses the board's addresses when it
 finds the board; the fixed addresses above remain for older drivers.
 
 You need Kickstart 3.x, Workbench 3.x and
 [Picasso96 2.0](https://aminet.net/package/driver/video/Picasso96) from
-Aminet. Install Picasso96 first, then copy the driver from the
-`Megamiga_RTG.adf` disk of the release (or from `CORE/rtg/` of the source):
+Aminet. Install Picasso96 first, then the driver from the driver disk
+`Megamiga_Drivers.adf` of the release: double-click `Install-Megamiga` (see
+[The driver disk](#the-driver-disk)), or copy by hand (the files are also in
+`CORE/rtg/` of the source):
 
     Libs/Picasso96/Megamiga.card   to LIBS:Picasso96/
     Devs/Monitors/Megamiga         to DEVS:Monitors/  (with Megamiga.info)
@@ -1098,7 +1100,8 @@ port (100 Mbit/s): a Zorro II board that Kickstart configures like any other
 expansion card, present in every profile. Tested with the 68020 and Kickstart
 3.1 (A1200 profile) and Roadshow 1.15.
 Its SANA-II driver `megamiga-eth.device` and the test tool `ethtest` are on
-the `Megamiga_Net.adf` disk of the release (or build them from `CORE/eth/`).
+the driver disk `Megamiga_Drivers.adf` of the release, whose installer also
+sets up Roadshow (or build them from `CORE/eth/`). To test and set it up by hand:
 
 1. Mount the disk, open a Shell and run `ethtest` (Kickstart 2.04 or newer):
    it shows the card's station address, the link (it should say "up, 100
@@ -1157,8 +1160,9 @@ images, and from the Amiga back to the card. It can be read and written
 (files and drawers: create, copy, rename, delete). It works in every profile
 and with every CPU.
 
-The handler `MegamigaFS` is on the `Megamiga_Share.adf` disk of the release
-(or build it from `CORE/share/`). With Kickstart 2.0 or newer:
+The handler `MegamigaFS` is on the driver disk `Megamiga_Drivers.adf` of the
+release, whose installer sets it up (or build it from `CORE/share/`). By hand,
+with Kickstart 2.0 or newer:
 
 1. Copy `L/MegamigaFS` to `L:`, `Devs/dummy.device` to `DEVS:` and
    `Devs/DOSDrivers/SD` to `DEVS:DOSDrivers/`.
@@ -1255,6 +1259,25 @@ freezer next to a real graphics card. The cartridge is running all the same -
 its screen is on the analog (VGA) output, and in HRTmon `x` and Return
 continue the frozen program.
 
+### The driver disk
+
+The Amiga side of Megamiga is on one floppy image, `Megamiga_Drivers.adf` in the
+release: the graphics card driver for Picasso96, the network card driver, the
+`SDCard:` file system, and **Megamiga.guide**, a user guide in AmigaGuide format
+to read on the Amiga (double-click it; MultiView shows it). Mount the image in a
+drive, open the disk on Workbench and double-click **Install-Megamiga**: the
+Installer lets you choose the parts, checks for Picasso96 and Roadshow, removes
+the old `MiSTer` RTG files, keeps your `DEVS:Picasso96Settings` as `.old` when it
+installs the Megamiga screen modes, asks before replacing a Roadshow interface
+file of your own, and can mount `SDCard:` right away.
+
+It uses the Installer of your Workbench: newer Workbenches (3.1.4, 3.2, 3.9)
+install it with the system (3.2 in `SYS:System`). Workbench 3.1 has it only on
+its Install3.1 disk: copy the Installer from there to your `C:` first, or copy
+the files by hand as the `ReadMe` on the disk describes - that is also the way
+for Kickstart 1.3. The disk is built from
+`CORE/drivers/` (`make_adf.sh`).
+
 ### Real-time clock
 
 AExp can feed the Amiga the MEGA65's own battery-backed clock, so Workbench
@@ -1315,6 +1338,9 @@ via JTAG). Then:
    `m65 -q yourbitstream.bit`.
 8. Press <kbd>Help</kbd> as soon as the core is running to mount a disk
    and to configure the core.
+9. On the Amiga, install the drivers for the graphics card, the network card
+   and `SDCard:` from `Megamiga_Drivers.adf` (see
+   [The driver disk](#the-driver-disk)).
 
 Developers
 ----------

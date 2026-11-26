@@ -3524,6 +3524,39 @@ Version 2 (audio improvements, Hardware Floppy, more drives).
     `C_HMAP_*` ADF/IDE ROM windows end in flp_bram, not in the HyperRAM. Test disk = the 0.7.0
     `Megamiga_RTG.adf` with the card replaced (xdftool). HW: the user can no longer reproduce
     it with the new card (2026-11-26); the reporter has not tested it yet.
+  - **One driver disk with an installer and a guide (branch `drvdisk` from `rtgmem`,
+    2026-11-26; Amiga side only).** The user asked for one ADF with all drivers, a standard
+    install program and "a nice and informative Megamiga.guide". `CORE/drivers/`:
+    `make_adf.sh` collects the RTG card (`../rtg`, with MiSTer_RTG.lha's monitor and settings
+    renamed by `rename_board.py`; lha or 7z), the network driver + ethtest + Roadshow files
+    (`../eth`) and the SDCard: files (`../share`) into `Megamiga_Drivers.adf`, which replaces
+    `Megamiga_RTG/Net/Share.adf` in the release zip (the user's decision; the three old
+    `make_adf.sh` stay). `Install-Megamiga` is a Commodore Installer script for the Installer
+    of the user's Workbench: Installer 43.3 may only be redistributed as its complete
+    unmodified archive (shipping the binary alone needs a signed paper licence from AMIGA
+    Technologies), so the disk has none. Verified on the Install3.2 disk: the 3.2 installation
+    puts Installer in SYS:System (and deletes C:Installer); Workbench 3.1 has it only on its
+    Install disk; 3.1.4/3.9 not checked. The script: askoptions for the four parts (no graphics
+    card by default on a 68000/68010), Picasso96 check (`LIBS:Picasso96`), deletes the old
+    MiSTer card/monitor, asks before replacing `DEVS:Picasso96Settings` (keeps `.old`), copies
+    `MegamigaEth` only if `DEVS:NetInterfaces` exists and asks before replacing one, mounts SD:
+    only if `(getassign "SD" "d")` is empty, asks for the guide's drawer; works in Novice mode
+    with the defaults. Icons come from `make_icons.py` (old-style DiskObjects from ASCII art,
+    checked against Installer 43.3's own icons: gadget flags $0005, gadget height = image + 1),
+    `Install-Megamiga.info` has `APPNAME=Megamiga drivers` + `DEFUSER=AVERAGE`.
+    `Megamiga.guide`: 20 nodes from the README, hard line breaks at 72 columns (no
+    @wordwrap, so AmigaGuide 2.x shows it too). TESTS (harness `~/aexp-work/drvdisk`, nothing
+    of it ships): fs-uae 3.1.66 in Xvfb :77, A1200 + Kickstart 3.1 + a COPY of the user's
+    `~/amiga/a1200.hdf` (WB 3.1, Picasso96, Roadshow, the old MiSTer files) with Installer 43.3
+    put into its C: and `screenmode.prefs` removed (WB on RTG = black under UAE), driven by
+    XTEST (`xin.py`, python-xlib venv `xenv`; fs-uae input grab F12+G, pointer reset to the
+    corner then x1/1.3). Novice run from a User-Startup line twice (fresh copy each time) and an
+    Intermediate run from the Workbench icon (Network unticked, "Keep mine" for the screen
+    modes, SD: already mounted so no question, log file): every branch as intended, all 12
+    installed files byte-identical to the disk, the old MiSTer files gone, the user's fixed-IP
+    MegamigaEth kept; MultiView shows the guide and its links. `check_guide.py` (harness dir):
+    nodes, links, attributes, 76 columns. Disk contents vs the 0.7.0 disks: identical except
+    the issue-18 card. Not tested: the "Picasso96 missing" message, OS 3.2's Installer 44.
   - **Upstream AExp V2 (2026-11-14, branch `aexp-v2` from main 7c7f884, 2026-11-19).** Seven
     upstream commits since WIP-V2-B3, no functional change: comments, version, docs, `.xpr`
     re-saves. Taken: `tools/check_firmware.py` (tracked now), whose correction matters: QNICE's
