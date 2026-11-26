@@ -1095,8 +1095,8 @@ is coupled to the power LED — is in [doc/audio.md](doc/audio.md).
 
 ### Network (Ethernet)
 
-On R4, R5 and R6 boards Megamiga has a network card on the MEGA65's Ethernet
-port (100 Mbit/s): a Zorro II board that Kickstart configures like any other
+Megamiga has a network card on the MEGA65's Ethernet
+port (100 Mbit/s; on the R3/R3A too, untested there): a Zorro II board that Kickstart configures like any other
 expansion card, present in every profile. Tested with the 68020 and Kickstart
 3.1 (A1200 profile) and Roadshow 1.15.
 Its SANA-II driver `megamiga-eth.device` and the test tool `ethtest` are on
@@ -1201,8 +1201,8 @@ based on it (Alexey Melnikov) and on a314fs (Niklas Ekström).
 
 ### Serial port (PMOD)
 
-On R4, R5 and R6 boards, Megamiga can put the Amiga's serial port on the
-MEGA65's PMOD header. The port is Paula's UART with the /CTS and /RTS lines
+Megamiga can put the Amiga's serial port on the
+MEGA65's PMOD header (on the R3/R3A too, untested there). The port is Paula's UART with the /CTS and /RTS lines
 of CIA-B, so `serial.device`, terminal programs, null-modem games and MIDI
 software that drive the serial port all use it. Switch it on in **Settings >
 Ports > Serial port on PMOD**. It is off by default: both PMOD headers then

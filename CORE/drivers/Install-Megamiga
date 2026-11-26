@@ -24,14 +24,15 @@
     (prompt "Which parts of Megamiga do you want to install?")
     (help
       "Graphics card: Megamiga.card for Picasso96 (needs Picasso96 2.0, "
-      "Workbench 3.x and a profile with a 68020 or 68040).\n\n"
+      "Workbench 3.x, a profile with a 68020 or 68040 and a MEGA65 R4, R5 "
+      "or R6: the R3 and R3A have no graphics card).\n\n"
       "Network card: megamiga-eth.device (SANA-II, unit 0), the test tool "
       "ethtest, and for Roadshow the interface file MegamigaEth.\n\n"
       "SDCard: the file system that shows the /amiga folder of the back SD "
       "card as the volume SDCard:, and the tool ShareInfo.\n\n"
       "Megamiga.guide: the user guide, readable with MultiView.")
     (choices
-      "Graphics card driver (Picasso96)"
+      "Graphics card driver (Picasso96; not on R3/R3A)"
       "Network card driver (Roadshow, SANA-II)"
       "SDCard: shared folder"
       "Megamiga.guide")

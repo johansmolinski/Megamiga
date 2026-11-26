@@ -266,9 +266,9 @@ port (
    pmod1_en_o              : out   std_logic;
    pmod2_en_o              : out   std_logic;
 
-   -- Ethernet PHY KSZ8081 (R4/R5/R6 only): the network card (eth_card.vhd), threaded as plain
-   -- wires from the board tops (M2M-UPSTREAM eth-pins, the floppy-pins pattern). The R3 top
-   -- leaves these unconnected.
+   -- Ethernet PHY KSZ8081: the network card (eth_card.vhd), threaded as plain wires from the
+   -- board tops (M2M-UPSTREAM eth-pins, the floppy-pins pattern); the R3 top routes them too
+   -- (Megamiga, November 2026).
    eth_clock_o             : out   std_logic;
    eth_led2_o              : out   std_logic;
    eth_mdc_o               : out   std_logic;

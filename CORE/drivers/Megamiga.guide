@@ -68,7 +68,8 @@ What you get:
 
 The MEGA65 R4, R5 and R6 boards run everything. The R3 and R3A run a
 version with fewer options (no 68040, no graphics card, 4 MB Fast
-RAM), because they have no SDRAM.
+RAM), because they have no SDRAM. The network card, SDCard: and the
+serial port are there on the R3 and R3A too.
 @endnode
 
 @node Start "Getting started"
@@ -301,7 +302,8 @@ Hints:
 @node RTG "Graphics card (RTG)"
 @{b}Graphics card (RTG, Picasso96)@{ub}
 
-Profiles with a 68020 or 68040 have a graphics card: Workbench and
+On R4, R5 and R6 boards (not on the R3 and R3A), profiles with a
+68020 or 68040 have a graphics card: Workbench and
 RTG programs open screens with 256, 65536 or 16.7 million colours,
 up to 1920x1080, shown on the @{b}HDMI@{ub} output. It has 4 MB of
 board memory and a blitter that fills, copies and draws text for
@@ -337,8 +339,8 @@ there. The installer removes the old MiSTer driver files.
 @node Network "Network"
 @{b}Network@{ub}
 
-On R4, R5 and R6 boards, the MEGA65's Ethernet port is a network
-card in every profile: 100 Mbit/s, with the SANA-II driver
+The MEGA65's Ethernet port is a network card in every profile
+(untested on the R3 and R3A): 100 Mbit/s, with the SANA-II driver
 @{b}megamiga-eth.device@{ub}, unit 0. Every MEGA65 has its own station
 address, made from the FPGA's unique ID.
 
@@ -479,8 +481,8 @@ cartridge's screen is on the VGA output.
 @node Serial "Serial port and clock"
 @{b}Serial port@{ub}
 
-On R4, R5 and R6 boards the Amiga's serial port can be on the PMOD1
-header (Settings > Ports > Serial port on PMOD; off by default). It
+The Amiga's serial port can be on the PMOD1 header (Settings >
+Ports > Serial port on PMOD; off by default; untested on the R3). It
 is 3.3 V: use a 3.3 V USB serial adapter or a MAX3232 module, never
 real RS-232 levels. Terminal programs, null-modem games and MIDI
 software use it like a real serial port. The pins match the MegaST
