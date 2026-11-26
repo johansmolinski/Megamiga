@@ -135,6 +135,17 @@ BLT_MAXW    EQU 8190
 TMPL_OFF    EQU MEMORY_SIZE-$40000
 TMPL_HALF   EQU $10000
 
+; Megamiga 0.7 (issue #18): Picasso96 allocates bitmaps from MemoryBase up to
+; MemoryBase + MemorySize, so the top 256 KB (the template scratch areas and the
+; mouse save buffer) must be left out of MemorySize - as WinUAE's uaegfx does with
+; its reserved memory. MemorySpaceBase/MemorySpaceSize only tell Picasso96 the
+; address range of the board (BIF_CACHEMODECHANGE) and stay the whole 4 MB. Before,
+; MemorySize was the whole 4 MB: once the board memory filled up, a bitmap landed
+; on the scratch areas and every BlitTemplate (text) wrote its 1-bit template
+; into it, and the software pointer saved and restored the screen under it into
+; the bitmap at the top - lasting garbage in windows, menus and pictures.
+P96_SIZE    EQU TMPL_OFF
+
 ; struct Template (Picasso96)
 T_Memory      EQU 0
 T_BytesPerRow EQU 4
@@ -436,7 +447,8 @@ FindCard:
         movem.l (sp)+,d2-d3/a2/a6
         moveq   #0,d0                   ; FALSE: no card
         rts
-.set:   move.l  #MEMORY_SIZE,PSSO_BoardInfo_MemorySize(a2)
+;.set:  move.l  #MEMORY_SIZE,PSSO_BoardInfo_MemorySize(a2)
+.set:   move.l  #P96_SIZE,PSSO_BoardInfo_MemorySize(a2)   ; (not the scratch areas)
         move.l  d2,PSSO_BoardInfo_RegisterBase(a2)
         move.l  d3,PSSO_BoardInfo_MemoryBase(a2)
         lea     MemBase(pc),a0
@@ -476,7 +488,8 @@ InitCard:
         ori.w   #256,PSSO_BoardInfo_RGBFormats(a2) ; RGBFB_R8G8B8A8
         
         move.w  #8,PSSO_BoardInfo_BitsPerCannon(a2)
-        move.l  #MEMORY_SIZE-$40000,PSSO_BoardInfo_MemorySpaceSize(a2)
+        ;move.l  #MEMORY_SIZE-$40000,PSSO_BoardInfo_MemorySpaceSize(a2)
+        move.l  #MEMORY_SIZE,PSSO_BoardInfo_MemorySpaceSize(a2)   ; the whole board
         move.l  PSSO_BoardInfo_MemoryBase(a2),d0
         move.l  d0,PSSO_BoardInfo_MemorySpaceBase(a2)
         addi.l  #MEMORY_SIZE-$4000,d0
@@ -604,7 +617,8 @@ InitCard:
 
         ori.l   #(1<<3),PSSO_BoardInfo_Flags(a2)        ; BIF_CACHEMODECHANGE
         move.l  PSSO_BoardInfo_MemoryBase(a2),(PSSO_BoardInfo_MemorySpaceBase,a2)
-        move.l  PSSO_BoardInfo_MemorySize(a2),(PSSO_BoardInfo_MemorySpaceSize,a2)
+        ;move.l  PSSO_BoardInfo_MemorySize(a2),(PSSO_BoardInfo_MemorySpaceSize,a2)
+        move.l  #MEMORY_SIZE,(PSSO_BoardInfo_MemorySpaceSize,a2)   ; (MemorySize is less now)
 
         movea.l PSSO_BoardInfo_RegisterBase(a2),a0
 

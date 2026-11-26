@@ -3503,6 +3503,27 @@ Version 2 (audio improvements, Hardware Floppy, more drives).
     of keyrep3 is gone). Build sdspi-r3 (WNS +0.069; its ROM images and sources match the commit):
     started with NO SCROLL held, the R3 loads its settings and ROMs from the back card (SPI 25);
     QMON shows the internal card at 4-bit 50 MHz (mode 0x0035) and the back card SPI (0x0004).
+  - **RTG garbage in bitmaps, issue #18 (branch `rtgmem` from main 02c102f, 2026-11-26; driver
+    only, no core build).** Report (A4000, KS 3.2.2, 68040, 800x600 16 bit, backdrop picture):
+    small garbage rectangles in the backdrop and the menu bar after moving windows or opening
+    menus, gone after "Redraw all". The user saw it too in a web browser "after some data
+    shoveling": the garbage scrolls with the page and moves with a window border, so it is IN the
+    bitmap data. Cause: `Megamiga.card` keeps the top 256 KB of the board memory for itself
+    (BlitTemplate's two 64 KB scratch areas at $3C0000, 0.4.2; the software pointer's
+    MouseSaveBuffer at $3FC000, MiSTer's driver), but reported `MemorySize` = the whole 4 MB, and
+    Picasso96 allocates bitmaps from all of MemoryBase..MemoryBase+MemorySize. The intended
+    reservation went into `MemorySpaceSize`, which only gives the board's address range
+    (BIF_CACHEMODECHANGE) - and InitCard overwrote it with MemorySize anyway. Once the board
+    memory fills up, a bitmap lands on the scratch areas and every text draw writes its 1-bit
+    template into it. Fix: `MemorySize` = `P96_SIZE` ($3C0000; WinUAE's uaegfx reserves memory
+    the same way), `MemorySpaceSize` = $400000 in both places. Disassembly of old vs new card:
+    only these three constants differ (plus a 2-byte shift). Reviewed and ruled out in the HDL:
+    blitter busy is set on the clock of the start write (`m_req`), rtg_wcomb flushes before a
+    read of its gathered block, the engine acks after its last write burst was accepted, the
+    68040 does not cache the board (its cache windows are Z2/Z3 RAM, ROM, Slow RAM), and the
+    `C_HMAP_*` ADF/IDE ROM windows end in flp_bram, not in the HyperRAM. Test disk = the 0.7.0
+    `Megamiga_RTG.adf` with the card replaced (xdftool). HW: the user can no longer reproduce
+    it with the new card (2026-11-26); the reporter has not tested it yet.
   - **Upstream AExp V2 (2026-11-14, branch `aexp-v2` from main 7c7f884, 2026-11-19).** Seven
     upstream commits since WIP-V2-B3, no functional change: comments, version, docs, `.xpr`
     re-saves. Taken: `tools/check_firmware.py` (tracked now), whose correction matters: QNICE's
