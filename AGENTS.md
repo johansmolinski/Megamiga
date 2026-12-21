@@ -265,7 +265,7 @@ the dated facts.
 
 ## Repository map
 
-- `M2M/` — the framework. **NEVER modify**, with TWENTY-FOUR sanctioned
+- `M2M/` — the framework. **NEVER modify**, with TWENTY-FIVE sanctioned
   exceptions (all testbeds for a later M2M upstream merge, tagged
   `M2M-UPSTREAM <name>` in-code, greppable): (1) `interlace` — new
   `video_fl_i` input through framework → av_pipeline → digital_pipeline
@@ -543,6 +543,25 @@ the dated facts.
   key is held and wrap only on a new press (`selectfile.asm` `_IL_DN_END`/`_IL_UP_END`,
   `menu.asm` `_OPTM_RUN_NOWR`; paging clamps). Room: QMON's help text moved into
   code bank 3 (`QMON_HELP` stub, `qmon_m2m.asm`). Added in the JS fork 2026-11-19.
+  (25) `ascal-z486` — four fixes in `M2M/vhdl/av_pipeline/ascal.vhd`, taken over from
+  z486 for MEGA65 (tags kept): `reset-write` (z486 `f9d50e0`): `avl_write_i` resets with
+  ascal (it was commented out); a reset during one of ascal's input write bursts left the
+  request high and the HyperRAM side, reset with it by `hr_rst`, waited for the rest of the
+  burst for good - HDMI showed one line repeated down the screen. Megamiga: now and then
+  after the reset button's short press (seen 2026-12-19 on the A500HotRod fork with the
+  68020 selected); a long press recovered. `wad-reset` (z486 PR #8, `ed25bb3`): a read
+  burst's acknowledge counts its own beats (`avl_bcnt`), and `avl_wad` is reset at the
+  output vsync only between bursts; before, a read still arriving at that reset lost its
+  acknowledge, `o_readlev` stayed up (flicker, then a frozen picture until ascal's next
+  reset). `late-fetch` (z486 `0103035`): the output line fetches run in their own state
+  machine from a queue of three, so a fetch longer than an output line (1280x1024's
+  15.8 us lines) no longer derails the frame. `filter-align` (z486 `9a55828`): the
+  bilinear / Sharp Bilinear path one stage later; its pixel was written one output pixel
+  to the left. Bench: z486's `CORE/sim/tb_ascal.vhd` with the `o_vline_*` ports removed:
+  slow memory 0 of 2048 lines wrong (original 283), a reset in a write burst runs through
+  (original: the memory waits for good), nearest scaling identical to the original.
+  Hardware: in the A500HotRod fork's R6 builds since 2026-12-19, short and long resets OK.
+  Added 2026-12-21.
   All other framework fixes
   go into `CORE/CORE.xdc` (constraints) or get documented for upstreaming.
   Git remote `upstream` = sy2002/MiSTer2MEGA65 (master = V2.0.1).
